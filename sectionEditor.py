@@ -67,7 +67,6 @@ class App:
         tk.Button(bar,text="CLEAR",command=self.clear).pack(side="left")
         tk.Label(bar,text="Click track: split  •  Drag boundary: resize  •  Right-click boundary: merge").pack(side="left",padx=10)
         points_bar=tk.Frame(root);points_bar.pack(fill='x',padx=8,pady=3)
-        tk.Button(points_bar,text='Load points',command=self.load_points).pack(side='left')
         tk.Checkbutton(points_bar,text='Show interesting points (read only)',variable=self.show_points,command=self.draw).pack(side='left',padx=8)
         self.points_info=tk.Label(points_bar,text='No points loaded');self.points_info.pack(side='left')
         self.info=tk.Label(root);self.info.pack(fill="x")
