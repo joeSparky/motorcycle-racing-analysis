@@ -45,21 +45,28 @@ class Launcher:
         frame.pack(fill='both', expand=True)
         frame.columnconfigure(1, weight=1)
         ttk.Label(frame, text='Race Analysis', font=('Segoe UI', 20, 'bold')).grid(row=0, column=0, columnspan=3, sticky='w', pady=(0, 18))
-        for i, (label, var) in enumerate([('Race CSV', self.race), ('Helmet video', self.video)], 1):
-            ttk.Label(frame, text=label).grid(row=i, column=0, sticky='w', padx=(0,10), pady=6)
-            ttk.Entry(frame, textvariable=var).grid(row=i, column=1, sticky='ew')
-            ttk.Button(frame, text='Browse...', command=lambda v=var: self.choose(v)).grid(row=i, column=2, padx=(10,0))
-        ttk.Button(frame, text='Select Video Pieces...', command=self.choose_pieces).grid(row=2, column=3, padx=(10,0))
-        ttk.Label(frame, text='Track project').grid(row=3, column=0, sticky='w', padx=(0,10), pady=6)
-        ttk.Entry(frame, textvariable=self.track).grid(row=3, column=1, sticky='ew')
-        ttk.Button(frame, text='Browse...', command=lambda: self.choose(self.track)).grid(row=3, column=2, padx=(10,0))
-        ttk.Label(frame,text='Interesting points').grid(row=4,column=0,sticky='w',padx=(0,10),pady=6)
-        ttk.Entry(frame,textvariable=self.points).grid(row=4,column=1,sticky='ew')
-        ttk.Button(frame,text='Browse...',command=lambda:self.choose(self.points)).grid(row=4,column=2,padx=(10,0))
-        ttk.Button(frame,text='Import .ztracks...',command=self.import_track).grid(row=3,column=3,padx=(10,0))
+        for row,label,var,callback in [(1,'racingData folder',self.data_root,self.choose_data_root),(2,'Track data folder',self.track_directory,self.choose_track_directory)]:
+            ttk.Label(frame,text=label).grid(row=row,column=0,sticky='w',pady=6)
+            entry=ttk.Entry(frame,textvariable=var,state='readonly');entry.grid(row=row,column=1,sticky='ew')
+            button=ttk.Button(frame,text='Browse...',command=callback);button.grid(row=row,column=2,padx=(10,0))
+        create=ttk.Button(frame,text='New track folder...',command=self.create_track_directory)
+        create.grid(row=2,column=3,padx=(10,0))
+        for row, (label, var) in enumerate([
+            ('Track GPS & Segments', self.track),
+            ('Interesting points', self.points),
+            ('Race CSV', self.race),
+            ('Helmet video', self.video),
+        ], start=3):
+            ttk.Label(frame, text=label).grid(row=row, column=0, sticky='w', padx=(0,10), pady=6)
+            ttk.Entry(frame, textvariable=var).grid(row=row, column=1, sticky='ew')
+            ttk.Button(frame, text='Browse...', command=lambda v=var: self.choose(v)).grid(row=row, column=2, padx=(10,0))
+            if var is self.track:
+                ttk.Button(frame, text='Import .ztracks...', command=self.import_track).grid(row=row, column=3, padx=(10,0))
+            if var is self.video:
+                ttk.Button(frame, text='Select Video Pieces...', command=self.choose_pieces).grid(row=row, column=3, padx=(10,0))
         self.file_controls = [w for w in frame.winfo_children() if isinstance(w, (ttk.Entry, ttk.Button))]
         buttons = ttk.Frame(frame)
-        buttons.grid(row=5, column=0, columnspan=3, sticky='w', pady=20)
+        buttons.grid(row=7, column=0, columnspan=3, sticky='w', pady=20)
         self.buttons = []
         for label, script in [('Calibrate Video', 'videoCalibration.py'), ('Open Dashboard', 'dashboard.py')]:
             b = ttk.Button(buttons, text=label, command=lambda s=script:self.launch(s))
@@ -72,22 +79,10 @@ class Launcher:
         editor_button.pack(side='left', padx=(0,12))
         self.buttons.append(editor_button)
         metadata_button = ttk.Button(frame, text='Session Information', command=lambda:self.open_csv_screen('sessionInfo.py'))
-        metadata_button.grid(row=6,column=0,columnspan=3,sticky='w',pady=(0,8))
+        metadata_button.grid(row=8,column=0,columnspan=3,sticky='w',pady=(0,8))
         self.csv_buttons['sessionInfo.py'] = metadata_button
-        ttk.Label(frame, text='New recording: calibrate first. Saved calibration: open the dashboard directly.', wraplength=690).grid(row=7, column=0, columnspan=3, sticky='w')
-        ttk.Label(frame, textvariable=self.status, wraplength=690).grid(row=8, column=0, columnspan=3, sticky='w', pady=(16,0))
-        for widget in frame.winfo_children():
-            info=widget.grid_info()
-            if info and int(info['row'])>0:widget.grid_configure(row=int(info['row'])+2)
-        folder_controls=[]
-        for row,label,var,callback in [(1,'racingData folder',self.data_root,self.choose_data_root),(2,'Track data folder',self.track_directory,self.choose_track_directory)]:
-            ttk.Label(frame,text=label).grid(row=row,column=0,sticky='w',pady=6)
-            entry=ttk.Entry(frame,textvariable=var,state='readonly');entry.grid(row=row,column=1,sticky='ew')
-            button=ttk.Button(frame,text='Browse...',command=callback);button.grid(row=row,column=2,padx=(10,0))
-            folder_controls.extend([entry,button])
-        create=ttk.Button(frame,text='New track folder...',command=self.create_track_directory)
-        create.grid(row=2,column=3,padx=(10,0));folder_controls.append(create)
-        self.file_controls.extend(folder_controls)
+        ttk.Label(frame, text='New recording: calibrate first. Saved calibration: open the dashboard directly.', wraplength=690).grid(row=9, column=0, columnspan=3, sticky='w')
+        ttk.Label(frame, textvariable=self.status, wraplength=690).grid(row=10, column=0, columnspan=3, sticky='w', pady=(16,0))
         root.protocol('WM_DELETE_WINDOW', self.close)
 
     def initial_directory(self):
@@ -177,7 +172,22 @@ class Launcher:
         path = filedialog.askopenfilename(parent=self.root, initialdir=self.initial_directory(), filetypes=types)
         if path:
             var.set(path)
+            if var is self.race:
+                self.select_calibrated_video(Path(path))
             self.save()
+
+    def select_calibrated_video(self, race):
+        calibration = race.with_suffix('.calibration')
+        try:
+            data = json.loads(calibration.read_text(encoding='utf-8-sig'))
+            video_path = data.get('video') if isinstance(data, dict) else None
+            if not isinstance(video_path, str) or not video_path.strip():
+                return
+            video = calibration.parent / video_path
+            if video.is_file():
+                self.video.set(str(video))
+        except (OSError, ValueError):
+            return
 
     def choose_pieces(self):
         if self.running():
