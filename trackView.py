@@ -87,7 +87,7 @@ class TrackView:
         point_controls=ttk.Frame(self.window); point_controls.pack(fill='x',padx=8,pady=3)
         ttk.Button(point_controls,text='Load points',command=self.load_points).pack(side='left')
         ttk.Checkbutton(point_controls,text='Show points',variable=self.show_points,command=self.draw).pack(side='left')
-        ttk.Checkbutton(point_controls,text='Edit points (paused)',variable=self.edit_points,command=self.toggle_edit).pack(side='left')
+        ttk.Checkbutton(point_controls,text='Edit points (with video paused)',variable=self.edit_points,command=self.toggle_edit).pack(side='left')
         edit_controls=ttk.Frame(self.window); edit_controls.pack(fill='x',padx=8,pady=3)
         for label,callback in [('Add point',self.arm_add),('Place at Steve',self.place_at_steve),('Delete',self.delete_point),('Save points',self.save_points),('Cancel',self.cancel_points)]:
             ttk.Button(edit_controls,text=label,command=callback).pack(side='left',padx=2)
